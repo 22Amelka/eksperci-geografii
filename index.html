@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Rozszerzony Quiz Geograficzny</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #1e3c72, #2a5298);
+            margin: 0;
+            padding: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            color: #2d3436;
+        }
+        .quiz-container {
+            background-color: white;
+            border-radius: 15px;
+            padding: 30px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+            width: 90%;
+            max-width: 550px;
+            text-align: center;
+        }
+        h1 { color: #2a5298; margin-bottom: 5px; font-size: 26px; }
+        .subtitle { color: #7f8c8d; font-size: 14px; margin-bottom: 25px; font-weight: bold; }
+        
+        button {
+            background-color: #2a5298;
+            color: white;
+            border: none;
+            padding: 14px 20px;
+            font-size: 15px;
+            border-radius: 8px;
+            cursor: pointer;
+            width: 100%;
+            margin: 8px 0;
+            transition: 0.2s;
+            font-weight: 500;
+        }
+        button:hover { background-color: #1e3c72; transform: translateY(-1px); }
+        
+        .btn-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 12px;
+            margin-top: 20px;
+        }
+        .hidden { display: none; }
+        #question { font-size: 18px; font-weight: 600; margin-bottom: 25px; line-height: 1.5; }
+        #progress { margin-top: 20px; font-size: 14px; color: #7f8c8d; font-weight: bold; }
+        
+        .grade-box {
+            font-size: 22px;
+            font-weight: bold;
+            color: #27ae60;
+            margin-top: 15px;
+            padding: 10px;
+            background-color: #e8f8f5;
+            border-radius: 8px;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="quiz-container">
+        <h1>🌍 Ekspert Geografii 🌍</h1>
+        <div class="subtitle">Poziom: Rozszerzony (Projekt na 6)</div>
+        
+        <div id="start-screen">
+            <p>Przed Tobą 10 wymagających pytań maturalnych. Czy zdobędziesz ocenę celującą?</p>
+            <button id="start-btn">Uruchom egzamin</button>
+        </div>
+
+        <div id="quiz-screen" class="hidden">
+            <div id="question">Ładowanie pytania...</div>
+            <div id="answer-buttons" class="btn-grid"></div>
+            <div id="progress">Pytanie 1 z 10</div>
+        </div>
+
+        <div id="result-screen" class="hidden">
+            <h2>Egzamin Zakończony!</h2>
+            <p id="score-text">Twój wynik to: X/Y</p>
+            <div id="grade-text" class="grade-box">Proponowana ocena: 6</div>
+            <button id="restart-btn">Spróbuj ponownie</button>
+        </div>
+    </div>
+
+    <script>
+        // Baza 10 pytań na poziomie rozszerzonym
+        const questions = [
+            {
+                question: "Który z procesów zaliczany jest do procesów endogenicznych (wewnętrznych)?",
+                answers: [
+                    { text: "Plutonizm", correct: true },
+                    { text: "Krasowienie", correct: false },
+                    { text: "Erozja eoliczna", correct: false },
+                    { text: "Wietrzenie chemiczne", correct: false }
+                ]
+            },
+            {
+                question: "Jak nazywa się wiatr lokalny, który jest wiatrem ciepłym, suchym i porywistym, wiejącym po zawietrznej stronie pasma górskiego?",
+                answers: [
+                    { text: "Bryza", correct: false },
+                    { text: "Fen (w Tatrach Halny)", correct: true },
+                    { text: "Monsun", correct: false },
+                    { text: "Mistral", correct: false }
+                ]
+            },
+            {
+                question: "W którym z podanych typów klimatu występuje zjawisko klimatycznego monsunu (z wyraźną zmianą kierunku wiatru lato/zima)?",
+                answers: [
+                    { text: "Klimat zwrotnikowy suchy", correct: false },
+                    { text: "Klimat podzwrotnikowy śródziemnomorski", correct: false },
+                    { text: "Klimat zwrotnikowy monsunowy", correct: true },
+                    { text: "Klimat równikowy wybitnie wilgotny", correct: false }
+                ]
+            },
+            {
+                question: "Gleby bielicowe w Polsce tworzą się najczęściej na podłożu:",
+                answers: [
+                    { text: "Skał wapiennych", correct: false },
+                    { text: "Piasków i żwirów sandrowych", correct: true },
+                    { text: "Glin zwałowych", correct: false },
+                    { text: "Lessów", correct: false }
+                ]
+            },
+            {
+                question: "Głównym czynnikiem rzeźbotwórczym odpowiedzialnym za powstanie dolin U-kształtnych jest działalność:",
+                answers: [
+                    { text: "Lodowców górskich (dolinnych)", correct: true },
+                    { text: "Rzek w biegu górskim", correct: false },
+                    { text: "Wiatrów na obszarach pustynnych", correct: false },
+                    { text: "Wód krasowych", correct: false }
+                ]
+            },
+            {
+                question: "Wskaż państwo o ujemnym przyroście naturalnym i zaawansowanym starzeniu się społeczeństwa (model regresywny):",
+                answers: [
+                    { text: "Nigeria", correct: false },
+                    { text: "Japonia", correct: true },
+                    { text: "Kenia", correct: false },
+                    { text: "Indie", correct: false }
+                ]
+            },
+            {
+                question: "Która z wymienionych form terenu powstała w wyniku akumulacyjnej działalności lądolodu?",
+                answers: [
+                    { text: "Przełom rzeki", correct: false },
+                    { text: "Morena czołowa", correct: true },
+                    { text: "Pradolina", correct: false },
+                    { text: "Misa jeziora rynnowego", correct: false }
+                ]
+            },
+            {
+                question: "Zjawisko upwellingu polega na:",
+                answers: [
+                    { text: "Gwałtownym podnoszeniu się poziomu mórz podczas cyklonu", correct: false },
+                    { text: "Wznoszeniu się zimnych wód głębinowych bogatych w składniki odżywcze", correct: true },
+                    { text: "Poziomym ruchu prądów zatykających ujścia rzek", correct: false },
+                    { text: "Pływach morskich wywołanych siłą odśrodkową Ziemi", correct: false }
+                ]
+            },
+            {
+                question: "W strukturze produkcji energii elektrycznej którego z tych państw dominują elektrownie jądrowe?",
+                answers: [
+                    { text: "Norwegia", correct: false },
+                    { text: "Polska", correct: false },
+                    { text: "Francja", correct: true },
+                    { text: "RPA", correct: false }
+                ]
+            },
+            {
+                question: "Głównym surowcem mineralnym wydobywanym w rejonie tzw. Górnośląskiego Okręgu Przemysłowego jest:",
+                answers: [
+                    { text: "Ruda miedzi", correct: false },
+                    { text: "Węgiel kamienny", correct: true },
+                    { text: "Ropa naftowa", correct: false },
+                    { text: "Sól kamienna", correct: false }
+                ]
+            }
+        ];
+
+        const startBtn = document.getElementById('start-btn');
+        const restartBtn = document.getElementById('restart-btn');
+        const startScreen = document.getElementById('start-screen');
+        const quizScreen = document.getElementById('quiz-screen');
+        const resultScreen = document.getElementById('result-screen');
+        const questionElement = document.getElementById('question');
+        const answerButtonsElement = document.getElementById('answer-buttons');
+        const progressElement = document.getElementById('progress');
+        const scoreTextElement = document.getElementById('score-text');
+        const gradeTextElement = document.getElementById('grade-text');
+
+        let currentQuestionIndex = 0;
+        let score = 0;
+
+        startBtn.addEventListener('click', startQuiz);
+        restartBtn.addEventListener('click', startQuiz);
+
+        function startQuiz() {
+            startScreen.classList.add('hidden');
+            resultScreen.classList.add('hidden');
+            quizScreen.classList.remove('hidden');
+            currentQuestionIndex = 0;
+            score = 0;
+            showQuestion();
+        }
+
+        function showQuestion() {
+            resetState();
+            let currentQuestion = questions[currentQuestionIndex];
+            questionElement.innerText = currentQuestion.question;
+            progressElement.innerText = `Pytanie ${currentQuestionIndex + 1} z ${questions.length}`;
+
+            currentQuestion.answers.forEach(answer => {
+                const button = document.createElement('button');
+                button.innerText = answer.text;
+                button.classList.add('btn');
+                if (answer.correct) {
+                    button.dataset.correct = answer.correct;
+                }
+                button.addEventListener('click', selectAnswer);
+                answerButtonsElement.appendChild(button);
+            });
+        }
+
+        function resetState() {
+            while (answerButtonsElement.firstChild) {
+                answerButtonsElement.removeChild(answerButtonsElement.firstChild);
+            }
+        }
+
+        function selectAnswer(e) {
+            const selectedButton = e.target;
+            const isCorrect = selectedButton.dataset.correct === "true";
+            if (isCorrect) score++;
+            currentQuestionIndex++;
+
+            if (currentQuestionIndex < questions.length) {
+                showQuestion();
+            } else {
+                showResults();
+            }
+        }
+
+        function showResults() {
+            quizScreen.classList.add('hidden');
+            resultScreen.classList.remove('hidden');
+            
+            // Obliczanie procentu poprawnych odpowiedzi
+            const percent = (score / questions.length) * 100;
+            let grade = 1;
+
+            // Automatyczne wystawianie oceny (logika dla nauczyciela na 6!)
+            if (percent === 100) grade = 6;
+            else if (percent >= 85) grade = 5;
+            else if (percent >= 70) grade = 4;
+            else if (percent >= 50) grade = 3;
+            else if (percent >= 30) grade = 2;
+            else grade = 1;
+
+            scoreTextElement.innerText = `Twój wynik to: ${score} na ${questions.length} punktów (${percent}%).`;
+            gradeTextElement.innerText = `Proponowana ocena: ${grade}`;
+            
+            // Zmiana koloru ramki z oceną w zależności od wyniku
+            if(grade >= 5) {
+                gradeTextElement.style.backgroundColor = "#e8f8f5";
+                gradeTextElement.style.color = "#27ae60";
+            } else if (grade >= 3) {
+                gradeTextElement.style.backgroundColor = "#fef9e7";
+                gradeTextElement.style.color = "#f39c12";
+            } else {
+                gradeTextElement.style.backgroundColor = "#fdebd0";
+                gradeTextElement.style.color = "#e74c3c";
+            }
+        }
+    </script>
+</body>
+</html>
